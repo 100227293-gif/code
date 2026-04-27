@@ -1,0 +1,400 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+// Student class
+class Student {
+    private String id;
+    private String name;
+
+    public Student(String id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+
+    public String getId() { return id; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
+    public String toString() {
+        return id + " - " + name;
+    }
+}
+
+// Module class
+class Module {
+    private String code;
+    private String name;
+
+    public Module(String code, String name) {
+        this.code = code;
+        this.name = name;
+    }
+
+    public String getCode() { return code; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
+    public String toString() {
+        return code + " - " + name;
+    }
+}
+
+// Result class
+class Result {
+    private Student student;
+    private Module module;
+    private int mark;
+
+    public Result(Student student, Module module, int mark) {
+        this.student = student;
+        this.module = module;
+        this.mark = mark;
+    }
+
+    public Student getStudent() { return student; }
+    public Module getModule() { return module; }
+    public int getMark() { return mark; }
+    public void setMark(int mark) { this.mark = mark; }
+
+    public String getGrade() {
+        if (mark >= 70) return "A";
+        else if (mark >= 60) return "B";
+        else if (mark >= 50) return "C";
+        else if (mark >= 40) return "D";
+        else return "F";
+    }
+
+    public String toString() {
+        return student.getName() + " | " + module.getName() +
+                " | Mark: " + mark + " | Grade: " + getGrade();
+    }
+}
+
+// Main class
+public class Main {
+
+    static Scanner sc = new Scanner(System.in);
+    static ArrayList<Student> students = new ArrayList<>();
+    static ArrayList<Module> modules = new ArrayList<>();
+    static ArrayList<Result> results = new ArrayList<>();
+
+    public static void main(String[] args) {
+
+        preloadData();
+
+        while (true) {
+            System.out.println("\n===== MENU =====");
+            System.out.println("1. Add student");
+            System.out.println("2. Edit student");
+            System.out.println("3. Delete student");
+            System.out.println("4. Add module");
+            System.out.println("5. Edit module");
+            System.out.println("6. Delete module");
+            System.out.println("7. Enter mark");
+            System.out.println("8. Update mark");
+            System.out.println("9. Show students");
+            System.out.println("10. Show modules");
+            System.out.println("11. Show results");
+            System.out.println("12. Module statistics");
+            System.out.println("13. Grade profile");
+            System.out.println("0. Exit");
+            System.out.print("Choose: ");
+
+            String choice = sc.nextLine();
+
+            switch (choice) {
+                case "1": addStudent(); break;
+                case "2": editStudent(); break;
+                case "3": deleteStudent(); break;
+                case "4": addModule(); break;
+                case "5": editModule(); break;
+                case "6": deleteModule(); break;
+                case "7": enterMark(); break;
+                case "8": updateMark(); break;
+                case "9": showStudents(); break;
+                case "10": showModules(); break;
+                case "11": showResults(); break;
+                case "12": showModuleStatistics(); break;
+                case "13": showGradeProfile(); break;
+                case "0":
+                    System.out.println("Bye!");
+                    return;
+                default:
+                    System.out.println("Invalid choice.");
+            }
+        }
+    }
+
+    static void addStudent() {
+        System.out.print("Enter ID: ");
+        String id = sc.nextLine();
+
+        System.out.print("Enter name: ");
+        String name = sc.nextLine();
+
+        students.add(new Student(id, name));
+        System.out.println("Student added.");
+    }
+
+    static void editStudent() {
+        System.out.print("Enter ID: ");
+        String id = sc.nextLine();
+
+        Student s = findStudent(id);
+
+        if (s == null) {
+            System.out.println("Not found.");
+            return;
+        }
+
+        System.out.print("New name: ");
+        String name = sc.nextLine();
+
+        s.setName(name);
+        System.out.println("Updated.");
+    }
+
+    static void deleteStudent() {
+        System.out.print("Enter ID: ");
+        String id = sc.nextLine();
+
+        Student s = findStudent(id);
+
+        if (s == null) {
+            System.out.println("Not found.");
+            return;
+        }
+
+        students.remove(s);
+
+        for (int i = 0; i < results.size(); i++) {
+            if (results.get(i).getStudent().getId().equalsIgnoreCase(id)) {
+                results.remove(i);
+                i--;
+            }
+        }
+
+        System.out.println("Deleted.");
+    }
+
+    static void addModule() {
+        System.out.print("Enter code: ");
+        String code = sc.nextLine();
+
+        System.out.print("Enter name: ");
+        String name = sc.nextLine();
+
+        modules.add(new Module(code, name));
+        System.out.println("Module added.");
+    }
+
+    static void editModule() {
+        System.out.print("Enter code: ");
+        String code = sc.nextLine();
+
+        Module m = findModule(code);
+
+        if (m == null) {
+            System.out.println("Not found.");
+            return;
+        }
+
+        System.out.print("New name: ");
+        String name = sc.nextLine();
+
+        m.setName(name);
+        System.out.println("Updated.");
+    }
+
+    static void deleteModule() {
+        System.out.print("Enter code: ");
+        String code = sc.nextLine();
+
+        Module m = findModule(code);
+
+        if (m == null) {
+            System.out.println("Not found.");
+            return;
+        }
+
+        modules.remove(m);
+
+        for (int i = 0; i < results.size(); i++) {
+            if (results.get(i).getModule().getCode().equalsIgnoreCase(code)) {
+                results.remove(i);
+                i--;
+            }
+        }
+
+        System.out.println("Deleted.");
+    }
+
+    static void enterMark() {
+        System.out.print("Student ID: ");
+        String sid = sc.nextLine();
+
+        System.out.print("Module code: ");
+        String code = sc.nextLine();
+
+        Student s = findStudent(sid);
+        Module m = findModule(code);
+
+        if (s == null || m == null) {
+            System.out.println("Invalid.");
+            return;
+        }
+
+        int mark = readMark();
+
+        results.add(new Result(s, m, mark));
+        System.out.println("Mark added.");
+    }
+
+    static void updateMark() {
+        System.out.print("Student ID: ");
+        String sid = sc.nextLine();
+
+        System.out.print("Module code: ");
+        String code = sc.nextLine();
+
+        Result r = findResult(sid, code);
+
+        if (r == null) {
+            System.out.println("Not found.");
+            return;
+        }
+
+        int mark = readMark();
+        r.setMark(mark);
+
+        System.out.println("Updated.");
+    }
+
+    static void showStudents() {
+        for (Student s : students) {
+            System.out.println(s);
+        }
+    }
+
+    static void showModules() {
+        for (Module m : modules) {
+            System.out.println(m);
+        }
+    }
+
+    static void showResults() {
+        for (Result r : results) {
+            System.out.println(r);
+        }
+    }
+
+    static void showModuleStatistics() {
+        System.out.print("Enter code: ");
+        String code = sc.nextLine();
+
+        int total = 0, count = 0, min = 101, max = -1;
+
+        for (Result r : results) {
+            if (r.getModule().getCode().equalsIgnoreCase(code)) {
+                int mark = r.getMark();
+                total += mark;
+                count++;
+
+                if (mark < min) min = mark;
+                if (mark > max) max = mark;
+            }
+        }
+
+        if (count == 0) {
+            System.out.println("No data.");
+            return;
+        }
+
+        System.out.println("Mean: " + (total / count));
+        System.out.println("Min: " + min);
+        System.out.println("Max: " + max);
+    }
+
+    static void showGradeProfile() {
+        System.out.print("Enter code: ");
+        String code = sc.nextLine();
+
+        int a=0,b=0,c=0,d=0,f=0,total=0;
+
+        for (Result r : results) {
+            if (r.getModule().getCode().equalsIgnoreCase(code)) {
+                total++;
+                String g = r.getGrade();
+
+                if (g.equals("A")) a++;
+                else if (g.equals("B")) b++;
+                else if (g.equals("C")) c++;
+                else if (g.equals("D")) d++;
+                else f++;
+            }
+        }
+
+        if (total == 0) {
+            System.out.println("No data.");
+            return;
+        }
+
+        System.out.println("A: " + (a*100/total) + "%");
+        System.out.println("B: " + (b*100/total) + "%");
+        System.out.println("C: " + (c*100/total) + "%");
+        System.out.println("D: " + (d*100/total) + "%");
+        System.out.println("F: " + (f*100/total) + "%");
+    }
+
+    static Student findStudent(String id) {
+        for (Student s : students) {
+            if (s.getId().equalsIgnoreCase(id)) return s;
+        }
+        return null;
+    }
+
+    static Module findModule(String code) {
+        for (Module m : modules) {
+            if (m.getCode().equalsIgnoreCase(code)) return m;
+        }
+        return null;
+    }
+
+    static Result findResult(String sid, String code) {
+        for (Result r : results) {
+            if (r.getStudent().getId().equalsIgnoreCase(sid)
+                    && r.getModule().getCode().equalsIgnoreCase(code)) {
+                return r;
+            }
+        }
+        return null;
+    }
+
+    static int readMark() {
+        while (true) {
+            try {
+                int m = Integer.parseInt(sc.nextLine());
+                if (m >= 0 && m <= 100) return m;
+                else System.out.println("0-100 only.");
+            } catch (Exception e) {
+                System.out.println("Invalid.");
+            }
+        }
+    }
+
+    static void preloadData() {
+        Student s1 = new Student("S001", "Ali");
+        Student s2 = new Student("S002", "Sara");
+
+        Module m1 = new Module("CS101", "Programming");
+        Module m2 = new Module("CS102", "Database");
+
+        students.add(s1);
+        students.add(s2);
+        modules.add(m1);
+        modules.add(m2);
+
+        results.add(new Result(s1, m1, 70));
+        results.add(new Result(s2, m2, 50));
+    }
+}

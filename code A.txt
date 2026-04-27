@@ -1,0 +1,157 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+class Song {
+    private String title;
+    private String artist;
+    private int playCount;
+
+    public Song(String title, String artist, int playCount) {
+        this.title = title;
+        this.artist = artist;
+        this.playCount = playCount;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getArtist() {
+        return artist;
+    }
+
+    public int getPlayCount() {
+        return playCount;
+    }
+
+    public String toString() {
+        return title + " - " + artist + " (" + playCount + " plays)";
+    }
+}
+
+public class Main {
+    static ArrayList<Song> songs = new ArrayList<>();
+    static Scanner sc = new Scanner(System.in);
+
+    public static void main(String[] args) {
+        preloadSongs();
+
+        while (true) {
+            System.out.println("\n=== PLAYLIST MENU ===");
+            System.out.println("1. Add song");
+            System.out.println("2. Remove song");
+            System.out.println("3. Show all songs");
+            System.out.println("4. Show songs over plays");
+            System.out.println("0. Exit");
+            System.out.print("Choose: ");
+
+            String choice = sc.nextLine();
+
+            if (choice.equals("1")) {
+                addSong();
+            } else if (choice.equals("2")) {
+                removeSong();
+            } else if (choice.equals("3")) {
+                showSongs();
+            } else if (choice.equals("4")) {
+                showSongsOverPlays();
+            } else if (choice.equals("0")) {
+                System.out.println("Bye!");
+                break;
+            } else {
+                System.out.println("Invalid choice.");
+            }
+        }
+    }
+
+    static void addSong() {
+        System.out.print("Enter title: ");
+        String title = sc.nextLine();
+
+        System.out.print("Enter artist: ");
+        String artist = sc.nextLine();
+
+        int plays = readInt("Enter play count: ");
+
+        if (plays < 0) {
+            System.out.println("Play count cannot be negative.");
+            return;
+        }
+
+        songs.add(new Song(title, artist, plays));
+        System.out.println("Song added.");
+    }
+
+    static void removeSong() {
+        showSongs();
+
+        if (songs.size() == 0) {
+            return;
+        }
+
+        int number = readInt("Enter song number to remove: ");
+        int index = number - 1;
+
+        if (index < 0 || index >= songs.size()) {
+            System.out.println("Invalid song number.");
+            return;
+        }
+
+        songs.remove(index);
+        System.out.println("Song removed.");
+    }
+
+    static void showSongs() {
+        if (songs.size() == 0) {
+            System.out.println("No songs stored.");
+            return;
+        }
+
+        System.out.println("\n--- SONGS ---");
+        for (int i = 0; i < songs.size(); i++) {
+            System.out.println((i + 1) + ". " + songs.get(i));
+        }
+    }
+
+    static void showSongsOverPlays() {
+        int limit = readInt("Show songs over how many plays? ");
+
+        boolean found = false;
+
+        for (Song s : songs) {
+            if (s.getPlayCount() > limit) {
+                System.out.println(s);
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No songs found.");
+        }
+    }
+
+    static int readInt(String message) {
+        while (true) {
+            System.out.print(message);
+
+            try {
+                return Integer.parseInt(sc.nextLine());
+            } catch (Exception e) {
+                System.out.println("Enter a valid number.");
+            }
+        }
+    }
+
+    static void preloadSongs() {
+        songs.add(new Song("Neon Skies", "Luna Harper", 12050));
+        songs.add(new Song("City Echo", "Atlas Green", 4500));
+        songs.add(new Song("Golden Hourglass", "Mira Stone", 89120));
+        songs.add(new Song("Paper Planes Tonight", "Jade Rivers", 21300));
+        songs.add(new Song("Ocean Between Us", "Northline", 6700));
+        songs.add(new Song("Runaway Signal", "Kairo Bloom", 995));
+        songs.add(new Song("Static Hearts", "Velvet Circuit", 30210));
+        songs.add(new Song("Wildfire Weekend", "The Meadow Kings", 158000));
+        songs.add(new Song("Rain in Reverse", "Sienna Fox", 76000));
+        songs.add(new Song("Midnight Carousel", "Orion Day", 540));
+    }
+}
